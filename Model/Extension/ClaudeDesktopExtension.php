@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\McpServer\Model\Extension;
 
+use Hryvinskyi\DocumentExport\Api\Archive\ZipWriterInterface;
 use Hryvinskyi\McpServer\Model\Admin\ClientConnectionInterface;
 use Magento\Framework\Exception\FileSystemException;
 use Magento\Framework\Exception\LocalizedException;
@@ -37,7 +38,7 @@ class ClaudeDesktopExtension implements ExtensionPackageInterface
     /**
      * @param ClientConnectionInterface $connection
      * @param ExtensionManifestInterface $manifest
-     * @param ArchiveWriterInterface $archiveWriter
+     * @param ZipWriterInterface $archiveWriter
      * @param Reader $moduleReader
      * @param DriverInterface $driver
      * @param array<string,string> $files Path inside the extension => path inside the module
@@ -45,7 +46,7 @@ class ClaudeDesktopExtension implements ExtensionPackageInterface
     public function __construct(
         private readonly ClientConnectionInterface $connection,
         private readonly ExtensionManifestInterface $manifest,
-        private readonly ArchiveWriterInterface $archiveWriter,
+        private readonly ZipWriterInterface $archiveWriter,
         private readonly Reader $moduleReader,
         private readonly DriverInterface $driver,
         private readonly array $files = []

@@ -28,9 +28,10 @@ and a switch:
 
 ## Requirements
 
-- PHP 8.1 or higher, with the `zlib` extension
+- PHP 8.1 or higher
 - Magento 2.4.x (Open Source or Adobe Commerce)
 - The admin UI kit `hryvinskyi/magento2-admin-ui` (module `Hryvinskyi_AdminUi`), which carries the look and typeface of the MCP Server page. Composer installs it with this module.
+- The document export package `hryvinskyi/magento2-document-export` (module `Hryvinskyi_DocumentExport`), which writes the extension archive. Composer installs it with this module.
 
 ## Installation
 

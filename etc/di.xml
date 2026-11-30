@@ -451,7 +451,6 @@
     <preference for="Hryvinskyi\McpServer\Model\Admin\Integration\AccessTokenReaderInterface" type="Hryvinskyi\McpServer\Model\Admin\Integration\AccessTokenReader"/>
 
     <!-- The Claude Desktop extension: its manifest and the bridge under extension/server, packed in memory -->
-    <preference for="Hryvinskyi\McpServer\Model\Extension\ArchiveWriterInterface" type="Hryvinskyi\McpServer\Model\Extension\ZipArchiveWriter"/>
     <preference for="Hryvinskyi\McpServer\Model\Extension\ExtensionManifestInterface" type="Hryvinskyi\McpServer\Model\Extension\ExtensionManifest"/>
     <preference for="Hryvinskyi\McpServer\Model\Extension\ExtensionPackageInterface" type="Hryvinskyi\McpServer\Model\Extension\ClaudeDesktopExtension"/>
     <type name="Hryvinskyi\McpServer\Model\Extension\ClaudeDesktopExtension">

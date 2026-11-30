@@ -44,7 +44,7 @@ Table: Where to go
 | Requirement | Version |
 |----|------------|
 | Magento Open Source or Adobe Commerce | 2.4.6 – 2.4.9 |
-| PHP | 8.1 – 8.5, with the `zlib` extension |
+| PHP | 8.1 – 8.5 |
 | `hryvinskyi/magento2-admin-ui` (module `Hryvinskyi_AdminUi`) | ^1.0, installed by Composer with this module |
 | `hryvinskyi/magento2-base` | ^2.2 or ^3.0, installed by Composer |
 | Cron | Magento's cron must run (session cleanup) |

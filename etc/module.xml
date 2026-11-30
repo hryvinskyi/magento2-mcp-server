@@ -22,6 +22,7 @@
             <module name="Magento_Webapi"/>
             <module name="Hryvinskyi_AdminUi"/>
             <module name="Hryvinskyi_Base"/>
+            <module name="Hryvinskyi_DocumentExport"/>
         </sequence>
     </module>
 </config>

@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\McpServer\Test\Unit\Model\Extension;
 
+use Hryvinskyi\DocumentExport\Model\Archive\ZipWriter;
 use Hryvinskyi\McpServer\Model\Admin\ClientConnectionInterface;
 use Hryvinskyi\McpServer\Model\Extension\ClaudeDesktopExtension;
 use Hryvinskyi\McpServer\Model\Extension\ExtensionManifest;
-use Hryvinskyi\McpServer\Model\Extension\ZipArchiveWriter;
 use Hryvinskyi\McpServer\Model\Http\UrlHost;
 use Magento\Framework\Exception\FileSystemException;
 use Magento\Framework\Exception\LocalizedException;
@@ -143,7 +143,7 @@ class ClaudeDesktopExtensionTest extends TestCase
         return new ClaudeDesktopExtension(
             $connection,
             new ExtensionManifest(new UrlHost()),
-            new ZipArchiveWriter(),
+            new ZipWriter(),
             $reader,
             $driver,
             self::FILES

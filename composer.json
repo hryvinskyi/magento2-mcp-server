@@ -2,7 +2,7 @@
     "name": "hryvinskyi/magento2-mcp-server",
     "description": "MCP server for Magento 2: exposes the store's service contracts to AI clients as abilities, behind an exposure policy and the caller's ACL",
     "type": "magento2-module",
-    "version": "1.6.1",
+    "version": "1.6.2",
     "license": "MIT",
     "authors": [
         {
@@ -29,6 +29,9 @@
         "psr/log": "^1 || ^2 || ^3",
         "symfony/console": "^5.4 || ^6.0 || ^7.0",
         "symfony/process": "^5.4 || ^6.0 || ^7.0"
+    },
+    "suggest": {
+        "hryvinskyi/magento2-mcp-server-activity-log": "Records every ability call an MCP client makes in hryvinskyi/magento2-activity-log: who called what, through which client, and how the call ended"
     },
     "autoload": {
         "files": [

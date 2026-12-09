@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.1] - 2026-12-09
+
+### Changed
+- Requires `hryvinskyi/magento2-admin-ui` ^1.5.
+- The token and section scripts of the settings page use the admin-ui POST helper (`Hryvinskyi_AdminUi/js/admin-post`)
+  in place of a copy of their own. Nothing they send or show changed. The module's own RequireJS module
+  `Hryvinskyi_McpServer/js/admin-post` is removed: a script that loaded it loads `Hryvinskyi_AdminUi/js/admin-post`.
+- The types of those two scripts are declared in `Test/Js/types/`, and `npm run check` in `Test/Js` type-checks both
+  scripts (`tsc --noEmit`). Nothing they do changed.
+
 ## [1.6.0] - 2026-11-30
 
 ### Changed

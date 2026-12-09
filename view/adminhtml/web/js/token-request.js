@@ -3,6 +3,7 @@
  * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
  * GitHub: https://github.com/hryvinskyi
  */
+// @ts-check
 
 /**
  * Asks the MCP Server page's token endpoint for the access token of one integration
@@ -27,23 +28,24 @@
  */
 define([
     'Hryvinskyi_McpServer/js/access-token',
-    'Hryvinskyi_McpServer/js/admin-post'
-], function (accessToken, adminPost) {
+    'Hryvinskyi_AdminUi/js/admin-post'
+], function (
+    /** @type {import('Hryvinskyi_McpServer/js/access-token').AccessToken} */ accessToken,
+    /** @type {import('Hryvinskyi_AdminUi/js/admin-post').AdminPost} */ adminPost
+) {
     'use strict';
 
     var REFUSED_STATUSES = Object.freeze([400, 403, 404, 409]),
+        /** @type {import('Hryvinskyi_McpServer/js/token-request').TokenResult} */
         REFUSED = Object.freeze({ok: false, kind: 'refused'}),
+        /** @type {import('Hryvinskyi_McpServer/js/token-request').TokenResult} */
         FAILED = Object.freeze({ok: false, kind: 'failed'}),
+        /** @type {import('Hryvinskyi_McpServer/js/token-request').TokenResult} */
         ABORTED = Object.freeze({ok: false, kind: 'aborted'});
 
     /**
-     * @typedef {{ok: true, token: string}|{ok: false, kind: ('refused'|'failed'|'aborted')}} TokenResult
-     * @typedef {{kind: 'answered', status: number, json: *}|{kind: 'failed'}|{kind: 'aborted'}} Reply
-     */
-
-    /**
-     * @param {*} body Parsed JSON, not trusted
-     * @returns {boolean}
+     * @param {unknown} body Parsed JSON, not trusted
+     * @returns {body is Record<string, unknown>}
      */
     function isObject(body) {
         return body !== null && typeof body === 'object' && !Array.isArray(body);
@@ -52,8 +54,8 @@ define([
     /**
      * The token in a 2xx body, or failed when the body holds none in the form a Bearer header allows
      *
-     * @param {*} body Parsed JSON, not trusted
-     * @returns {TokenResult}
+     * @param {unknown} body Parsed JSON, not trusted
+     * @returns {import('Hryvinskyi_McpServer/js/token-request').TokenResult}
      */
     function fromBody(body) {
         var parsed = isObject(body) ? accessToken.parse(body.token) : null;
@@ -64,16 +66,16 @@ define([
     /**
      * Refused when the body is the endpoint's own refusal, a JSON object with a string `error`; failed otherwise
      *
-     * @param {*} body Parsed JSON, not trusted
-     * @returns {TokenResult}
+     * @param {unknown} body Parsed JSON, not trusted
+     * @returns {import('Hryvinskyi_McpServer/js/token-request').TokenResult}
      */
     function fromRefusal(body) {
         return isObject(body) && typeof body.error === 'string' ? REFUSED : FAILED;
     }
 
     /**
-     * @param {Reply} reply
-     * @returns {TokenResult}
+     * @param {import('Hryvinskyi_AdminUi/js/admin-post').Reply} reply
+     * @returns {import('Hryvinskyi_McpServer/js/token-request').TokenResult}
      */
     function fromReply(reply) {
         if (reply.kind === 'aborted') {
@@ -92,9 +94,8 @@ define([
     /**
      * Build the request function for one page
      *
-     * @param {{fetch: function(string, Object): Promise<Response>, AbortSignal: Object, url: string,
-     *     formKey: string, timeoutMs: (number|undefined)}} options
-     * @returns {function((string|number), ?AbortSignal): Promise<TokenResult>}
+     * @param {import('Hryvinskyi_McpServer/js/token-request').TokenRequestOptions} options
+     * @returns {import('Hryvinskyi_McpServer/js/token-request').TokenRequest}
      */
     function create(options) {
         var post = adminPost.create(options),
@@ -104,9 +105,9 @@ define([
         /**
          * Fetch the token of one integration; the promise always resolves
          *
-         * @param {(string|number)} integrationId
-         * @param {?AbortSignal} signal Aborted by the caller when the answer is no longer wanted
-         * @returns {Promise<TokenResult>}
+         * @param {string|number} integrationId
+         * @param {?AbortSignal} [signal] Aborted by the caller when the answer is no longer wanted
+         * @returns {Promise<import('Hryvinskyi_McpServer/js/token-request').TokenResult>}
          */
         return function request(integrationId, signal) {
             return post(url, [['form_key', formKey], ['integration_id', String(integrationId)]], signal)

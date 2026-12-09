@@ -30,7 +30,8 @@ and a switch:
 
 - PHP 8.1 or higher
 - Magento 2.4.x (Open Source or Adobe Commerce)
-- The admin UI kit `hryvinskyi/magento2-admin-ui` (module `Hryvinskyi_AdminUi`), which carries the look and typeface of the MCP Server page. Composer installs it with this module.
+- The admin UI kit `hryvinskyi/magento2-admin-ui` 1.5 or later (module `Hryvinskyi_AdminUi`), which carries the look and typeface of the MCP Server page and the POST helper its token and section scripts use. Composer installs it with this module.
+- `hryvinskyi/magento2-base` 2.2 or later, or 3.x (module `Hryvinskyi_Base`). Composer installs it with this module.
 - The document export package `hryvinskyi/magento2-document-export` (module `Hryvinskyi_DocumentExport`), which writes the extension archive. Composer installs it with this module.
 
 ## Installation
@@ -38,24 +39,27 @@ and a switch:
 ### Via Composer (recommended)
 ```bash
 composer require hryvinskyi/magento2-mcp-server
-bin/magento module:enable Hryvinskyi_McpServer
+bin/magento module:enable Hryvinskyi_Base Hryvinskyi_AdminUi Hryvinskyi_DocumentExport Hryvinskyi_McpServer
 bin/magento setup:upgrade
 bin/magento cache:flush
 ```
+
+`module:enable` names the modules this one requires as well: Magento refuses to enable a module while one it requires
+is disabled.
 
 ### Manual Installation
 1. Download the module from GitHub.
-2. Place it in `app/code/Hryvinskyi/McpServer`.
+2. Place it in `app/code/Hryvinskyi/McpServer`, with the packages it requires (above) installed.
 3. Run:
 ```bash
-bin/magento module:enable Hryvinskyi_McpServer
+bin/magento module:enable Hryvinskyi_Base Hryvinskyi_AdminUi Hryvinskyi_DocumentExport Hryvinskyi_McpServer
 bin/magento setup:upgrade
 bin/magento cache:flush
 ```
 
-`setup:upgrade` creates three tables: `hryvinskyi_mcp_session`, `hryvinskyi_mcp_confirmation` and `hryvinskyi_mcp_ability_override`.
+`setup:upgrade` creates five tables: `hryvinskyi_mcp_session`, `hryvinskyi_mcp_confirmation`, `hryvinskyi_mcp_ability_override`, `hryvinskyi_mcp_section_off` and `hryvinskyi_mcp_personal_data_shown`.
 
-When you upgrade a store that runs an older version, also run `bin/magento setup:upgrade`: the module now needs `Hryvinskyi_AdminUi`, and Magento enables a new module there. On Magento 2.4.9 a new admin controller is found only after `bin/magento cache:clean compiled_config` (or `cache:flush`), because the list of admin actions is cached under that cache type. Until then the page's integration picker gets a 404 and says the token could not be fetched.
+When you upgrade a store that runs an older version, also run `bin/magento setup:upgrade`: from 1.4.0 the module needs `Hryvinskyi_AdminUi`, and from 1.6.0 `Hryvinskyi_DocumentExport`, and Magento enables a new module there. From 1.6.1 it needs `hryvinskyi/magento2-admin-ui` 1.5 or later. On Magento 2.4.9 a new admin controller is found only after `bin/magento cache:clean compiled_config` (or `cache:flush`), because the list of admin actions is cached under that cache type. Until then the page's integration picker gets a 404 and says the token could not be fetched.
 
 ## Configuration
 

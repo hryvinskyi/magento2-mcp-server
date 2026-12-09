@@ -3,6 +3,7 @@
  * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
  * GitHub: https://github.com/hryvinskyi
  */
+// @ts-check
 
 /**
  * Switches one section of the MCP Server page through its switch endpoint, and reads what changed
@@ -20,33 +21,29 @@
  * not JSON), or a 2xx body that is not the shape above. `aborted` is never shown.
  */
 define([
-    'Hryvinskyi_McpServer/js/admin-post'
-], function (adminPost) {
+    'Hryvinskyi_AdminUi/js/admin-post'
+], function (
+    /** @type {import('Hryvinskyi_AdminUi/js/admin-post').AdminPost} */ adminPost
+) {
     'use strict';
 
     var REFUSED_STATUS = 400,
+        /** @type {import('Hryvinskyi_McpServer/js/section-switch').SwitchResult} */
         FAILED = Object.freeze({ok: false, kind: 'failed'}),
+        /** @type {import('Hryvinskyi_McpServer/js/section-switch').SwitchResult} */
         ABORTED = Object.freeze({ok: false, kind: 'aborted'});
 
     /**
-     * @typedef {{code: string, off: boolean, exposed: number}} SectionState
-     * @typedef {{ok: true, message: string, exposed: number, sections: SectionState[]}
-     *     |{ok: false, kind: 'refused', message: string}
-     *     |{ok: false, kind: ('failed'|'aborted')}} SwitchResult
-     * @typedef {{kind: 'answered', status: number, json: *}|{kind: 'failed'}|{kind: 'aborted'}} Reply
-     */
-
-    /**
-     * @param {*} value
-     * @returns {boolean}
+     * @param {unknown} value
+     * @returns {value is Record<string, unknown>}
      */
     function isObject(value) {
         return value !== null && typeof value === 'object' && !Array.isArray(value);
     }
 
     /**
-     * @param {*} value Parsed JSON, not trusted
-     * @returns {boolean}
+     * @param {unknown} value Parsed JSON, not trusted
+     * @returns {value is number}
      */
     function isCount(value) {
         return typeof value === 'number' && isFinite(value) && value >= 0;
@@ -55,8 +52,8 @@ define([
     /**
      * One section's state, or null when the value is not one
      *
-     * @param {*} value Parsed JSON, not trusted
-     * @returns {?SectionState}
+     * @param {unknown} value Parsed JSON, not trusted
+     * @returns {?import('Hryvinskyi_McpServer/js/section-switch').SectionState}
      */
     function parseSection(value) {
         if (!isObject(value) || typeof value.code !== 'string' || value.code === ''
@@ -69,10 +66,20 @@ define([
     }
 
     /**
+     * Whether every listed value was a section's state
+     *
+     * @param {Array<?import('Hryvinskyi_McpServer/js/section-switch').SectionState>} sections
+     * @returns {sections is Array<import('Hryvinskyi_McpServer/js/section-switch').SectionState>}
+     */
+    function isEverySection(sections) {
+        return sections.indexOf(null) === -1;
+    }
+
+    /**
      * The switched answer, or failed when any part of it is not the expected shape
      *
-     * @param {*} body Parsed JSON, not trusted
-     * @returns {SwitchResult}
+     * @param {unknown} body Parsed JSON, not trusted
+     * @returns {import('Hryvinskyi_McpServer/js/section-switch').SwitchResult}
      */
     function fromBody(body) {
         var sections;
@@ -83,7 +90,7 @@ define([
             return FAILED;
         }
         sections = body.sections.map(parseSection);
-        if (sections.indexOf(null) !== -1) {
+        if (!isEverySection(sections)) {
             return FAILED;
         }
 
@@ -96,8 +103,8 @@ define([
     }
 
     /**
-     * @param {*} body Parsed JSON, not trusted
-     * @returns {SwitchResult}
+     * @param {unknown} body Parsed JSON, not trusted
+     * @returns {import('Hryvinskyi_McpServer/js/section-switch').SwitchResult}
      */
     function fromRefusal(body) {
         return isObject(body) && typeof body.error === 'string'
@@ -106,8 +113,8 @@ define([
     }
 
     /**
-     * @param {Reply} reply
-     * @returns {SwitchResult}
+     * @param {import('Hryvinskyi_AdminUi/js/admin-post').Reply} reply
+     * @returns {import('Hryvinskyi_McpServer/js/section-switch').SwitchResult}
      */
     function fromReply(reply) {
         if (reply.kind === 'aborted') {
@@ -126,9 +133,8 @@ define([
     /**
      * Build the switch function for one page
      *
-     * @param {{fetch: function(string, Object): Promise<Response>, AbortSignal: Object,
-     *     timeoutMs: (number|undefined)}} options
-     * @returns {function(string, Array<Array<string>>, ?AbortSignal): Promise<SwitchResult>}
+     * @param {import('Hryvinskyi_AdminUi/js/admin-post').PostOptions} options
+     * @returns {import('Hryvinskyi_McpServer/js/section-switch').SwitchSection}
      */
     function create(options) {
         var post = adminPost.create(options);
@@ -137,9 +143,10 @@ define([
          * Post a switch form's fields to its action; the promise always resolves
          *
          * @param {string} url The form's action
-         * @param {Array<Array<string>>} fields The form's fields: its form key and the section's code
-         * @param {?AbortSignal} signal
-         * @returns {Promise<SwitchResult>}
+         * @param {import('Hryvinskyi_AdminUi/js/admin-post').Fields} fields The form's fields: its form key and the
+         *     section's code
+         * @param {?AbortSignal} [signal]
+         * @returns {Promise<import('Hryvinskyi_McpServer/js/section-switch').SwitchResult>}
          */
         return function switchSection(url, fields, signal) {
             return post(url, fields, signal).then(fromReply);

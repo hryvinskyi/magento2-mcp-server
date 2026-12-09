@@ -1,0 +1,16 @@
+{
+    "name": "@hryvinskyi/mcp-server-admin-script-tests",
+    "description": "Type check and Node tests of the MCP Server page's admin scripts and of the Claude Desktop extension.",
+    "private": true,
+    "engines": {
+        "node": ">=22.15"
+    },
+    "scripts": {
+        "check": "tsc --noEmit -p tsconfig.json",
+        "test": "node --test"
+    },
+    "devDependencies": {
+        "@types/node": "26.6.3",
+        "typescript": "7.0.2"
+    }
+}

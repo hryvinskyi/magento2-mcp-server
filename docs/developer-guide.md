@@ -2,7 +2,7 @@
 title: MCP Server
 module: Hryvinskyi_McpServer
 doc-type: Developer Guide
-version: 1.5.1
+version: 1.6.3
 lede: Install, connect, operate and extend the Model Context Protocol server of a Magento store.
 magento: 2.4.6 - 2.4.9
 php: 8.1 - 8.5
@@ -449,9 +449,10 @@ Declare the resource in the module's `etc/acl.xml`:
   from them, to a generated factory or to the object manager. A `LocalizedException` is shown to the client; outside
   developer mode any other exception is masked, and logged with a Report ID.
 - An item that breaks a rule is skipped with a warning in the log, and the other abilities stay listed.
-- Whenever the catalog is read, it calls the getters of every item, which builds the item. Keep the item cheap to
-  build: inject a collaborator that is heavy to build as a `\Proxy`, as above, so that it is built only when
-  `execute()` runs. A `\Proxy` on the item itself defers nothing.
+- Whenever the catalog is read, it calls the getters of every item, so the item is built whether or not a call
+  comes. Keep it cheap to build, and keep the getters from touching the collaborator. Inject a collaborator that is
+  heavy to build as a `\Proxy`, as above, so that it is built only when `execute()` uses it. A `\Proxy` on the item
+  itself defers nothing: its getters are called on every read.
 
 Check it: clean the configuration cache (`bin/magento cache:clean config`; in production mode run
 `setup:di:compile` first). Then `discover_abilities` with the name as `query` lists it, and `get_ability_info` shows
@@ -828,5 +829,6 @@ that need an action.
 | 1.0 | 2026-11-09 | First version, for MCP Server 1.4.2. Replaces the earlier single user manual, now split into this guide and the User Guide. |
 | 1.1 | 2026-11-11 | For MCP Server 1.5.0: the instructions of `initialize` and their time zone, and `fields` of `execute_ability`. |
 | 1.2 | 2026-11-24 | For MCP Server 1.5.1: the Claude Desktop extension 1.0.1, and its symptom before it in *Troubleshooting*. |
+| 1.3 | 2026-12-16 | *Registering an ability*: the getters of an item must not touch the collaborator its `\Proxy` defers. |
 
 Table: Document history

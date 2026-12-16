@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.3] - 2026-12-16
+
+### Added
+- Composer suggests `hryvinskyi/magento2-email-template-editor-mcp`, which adds abilities that read email templates of the Email Template Editor, render previews and save drafts. It is not required.
+
+### Fixed
+- README: the *Registering an ability* example registers the ability by its own class and injects its heavy collaborator as a `\Proxy`. Registering the ability itself as a `\Proxy`, as the earlier example did, defers nothing, because the catalog calls the getters of every item. The README and the developer guide add that the getters must not touch the collaborator.
+
 ## [1.6.2] - 2026-12-09
 
 ### Added

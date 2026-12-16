@@ -490,16 +490,28 @@ A module adds an ability by implementing `Hryvinskyi\McpServer\Api\PoolAbilityIn
 <type name="Hryvinskyi\McpServer\Model\Source\Pool\PoolAbilitySource">
     <arguments>
         <argument name="abilities" xsi:type="array">
-            <item name="acme_shipping.rate_table.get" xsi:type="object">Acme\Shipping\Model\Mcp\GetRateTableAbility\Proxy</item>
+            <item name="acme_shipping.rate_table.get" xsi:type="object">Acme\Shipping\Model\Mcp\GetRateTableAbility</item>
         </argument>
+    </arguments>
+</type>
+<type name="Acme\Shipping\Model\Mcp\GetRateTableAbility">
+    <arguments>
+        <argument name="rateTable" xsi:type="object">Acme\Shipping\Api\RateTableInterface\Proxy</argument>
     </arguments>
 </type>
 ```
 
 ```php
+namespace Acme\Shipping\Model\Mcp;
+
+use Acme\Shipping\Api\RateTableInterface;
+use Hryvinskyi\McpServer\Api\Data\AbilityAccess;
+use Hryvinskyi\McpServer\Api\PoolAbilityInterface;
+use Magento\Framework\Exception\LocalizedException;
+
 class GetRateTableAbility implements PoolAbilityInterface
 {
-    public function __construct(private readonly RateTable $rateTable)
+    public function __construct(private readonly RateTableInterface $rateTable)
     {
     }
 
@@ -561,7 +573,7 @@ class GetRateTableAbility implements PoolAbilityInterface
 - An item that breaks a rule is skipped with a warning in the log. The other abilities stay listed.
 - A registered ability wins over a Web API ability of the same name.
 - `execute()` gets the client's arguments, as untrusted as any request body. Never pass them, or an array built from them, to a generated factory or to the object manager. Magento reads such an array as constructor arguments. A `LocalizedException` is shown to the client. Any other exception is masked and logged.
-- Register an ability that is heavy to build as a `\Proxy`, as above. The catalog builds every item whenever it is read.
+- Whenever the catalog is read, it calls the getters of every item, so the item is built whether or not a call comes. Keep it cheap to build, and keep the getters from touching the collaborator. Inject a collaborator that is heavy to build as a `\Proxy`, as above, so that it is built only when `execute()` uses it. A `\Proxy` on the item itself defers nothing: its getters are called on every read.
 
 The module keeps no log of calls. Errors go to the PSR logger.
 
